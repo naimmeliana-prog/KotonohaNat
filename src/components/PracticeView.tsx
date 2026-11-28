@@ -40,13 +40,18 @@ interface PracticeViewProps {
   onRequireAuth: () => void;
 }
 
+interface WritingItem {
+  char: string;
+  reading: string;
+  meaning: string;
+  strokes: number;
+  wordPairs?: { word: string; reading: string; kana: string }[];
+}
+
 const LEVELS: JlptLevel[] = ['N5', 'N4', 'N3', 'N2', 'N1'];
 
-const WRITING_SETS: Record<
-  'hiragana' | 'katakana' | 'kanji',
-  { char: string; reading: string; meaning: string; strokes: number }[]
-> = {
-    hiragana: [
+const WRITING_SETS: Record<'hiragana' | 'katakana' | 'kanji', WritingItem[]> = {
+  hiragana: [
     { char: 'あ', reading: 'a', meaning: 'あ (a)', strokes: 3 },
     { char: 'い', reading: 'i', meaning: 'い (i)', strokes: 2 },
     { char: 'う', reading: 'u', meaning: 'う (u)', strokes: 2 },
@@ -94,8 +99,7 @@ const WRITING_SETS: Record<
     { char: 'を', reading: 'wo (o)', meaning: 'を (wo / o)', strokes: 3 },
     { char: 'ん', reading: 'n', meaning: 'ん (n)', strokes: 1 },
   ],
-
-   katakana: [
+  katakana: [
     { char: 'ア', reading: 'a', meaning: 'ア (a)', strokes: 2 },
     { char: 'イ', reading: 'i', meaning: 'イ (i)', strokes: 2 },
     { char: 'ウ', reading: 'u', meaning: 'ウ (u)', strokes: 3 },
@@ -143,96 +147,88 @@ const WRITING_SETS: Record<
     { char: 'ヲ', reading: 'wo (o)', meaning: 'ヲ (wo / o)', strokes: 3 },
     { char: 'ン', reading: 'n', meaning: 'ン (n)', strokes: 2 },
   ],
-
-      kanji: [
+  kanji: [
     // --- NIVEL JLPT N5 ---
-    { char: '一', reading: 'ichi / hito', meaning: '[N5] uno', strokes: 1 },
-    { char: '二', reading: 'ni / futa', meaning: '[N5] dos', strokes: 2 },
-    { char: '三', reading: 'san / mi', meaning: '[N5] tres', strokes: 3 },
-    { char: '日', reading: 'nichi / hi', meaning: '[N5] día / sol', strokes: 4 },
-    { char: '月', reading: 'getsu / tsuki', meaning: '[N5] mes / luna', strokes: 4 },
-    { char: '火', reading: 'ka / hi', meaning: '[N5] fuego', strokes: 4 },
-    { char: '水', reading: 'sui / mizu', meaning: '[N5] agua', strokes: 4 },
-    { char: '木', reading: 'moku / ki', meaning: '[N5] árbol / madera', strokes: 4 },
-    { char: '金', reading: 'kin / kane', meaning: '[N5] oro / dinero', strokes: 8 },
-    { char: '土', reading: 'do / tsuchi', meaning: '[N5] tierra / suelo', strokes: 3 },
-    { char: '山', reading: 'san / yama', meaning: '[N5] montaña', strokes: 3 },
-    { char: '川', reading: 'sen / kawa', meaning: '[N5] río', strokes: 3 },
-    { char: '人', reading: 'jin / hito', meaning: '[N5] persona', strokes: 2 },
-    { char: '本', reading: 'hon / moto', meaning: '[N5] libro / origen', strokes: 5 },
-    { char: '学', reading: 'gaku / mana', meaning: '[N5] estudio / ciencia', strokes: 8 },
+    { char: '一', reading: 'ichi / hitotsu', meaning: '[N5] uno', strokes: 1, wordPairs: [{ word: 'uno (número)', reading: 'ichi', kana: 'いち' }, { word: 'uno (objeto)', reading: 'hitotsu', kana: 'ひとつ' }] },
+    { char: '二', reading: 'ni / futatsu', meaning: '[N5] dos', strokes: 2, wordPairs: [{ word: 'dos (número)', reading: 'ni', kana: 'に' }, { word: 'dos (objetos)', reading: 'futatsu', kana: 'ふたつ' }] },
+    { char: '三', reading: 'san / mittsu', meaning: '[N5] tres', strokes: 3, wordPairs: [{ word: 'tres (número)', reading: 'san', kana: 'さん' }, { word: 'tres (objetos)', reading: 'mittsu', kana: 'みっつ' }] },
+    { char: '日', reading: 'nichi / hi', meaning: '[N5] día / sol', strokes: 4, wordPairs: [{ word: 'día', reading: 'nichi', kana: 'にち' }, { word: 'sol', reading: 'hi', kana: 'ひ' }] },
+    { char: '月', reading: 'getsu / tsuki', meaning: '[N5] mes / luna', strokes: 4, wordPairs: [{ word: 'mes', reading: 'getsu', kana: 'げつ' }, { word: 'luna', reading: 'tsuki', kana: 'つき' }] },
+    { char: '火', reading: 'ka / hi', meaning: '[N5] fuego / martes', strokes: 4, wordPairs: [{ word: 'martes (elemento)', reading: 'ka', kana: 'か' }, { word: 'fuego', reading: 'hi', kana: 'ひ' }] },
+    { char: '水', reading: 'sui / mizu', meaning: '[N5] agua / miércoles', strokes: 4, wordPairs: [{ word: 'miércoles (elemento)', reading: 'sui', kana: 'すい' }, { word: 'agua', reading: 'mizu', kana: 'みず' }] },
+    { char: '木', reading: 'moku / ki', meaning: '[N5] árbol / madera', strokes: 4, wordPairs: [{ word: 'madera / jueves', reading: 'moku', kana: 'もく' }, { word: 'árbol', reading: 'ki', kana: 'き' }] },
+    { char: '金', reading: 'kin / kane', meaning: '[N5] oro / dinero', strokes: 8, wordPairs: [{ word: 'oro', reading: 'kin', kana: 'きん' }, { word: 'dinero', reading: 'okane', kana: 'おかね' }] },
+    { char: '土', reading: 'do / tsuchi', meaning: '[N5] tierra / suelo', strokes: 3, wordPairs: [{ word: 'sábado / tierra', reading: 'do', kana: 'ど' }, { word: 'suelo', reading: 'tsuchi', kana: 'つち' }] },
+    { char: '山', reading: 'san / yama', meaning: '[N5] montaña', strokes: 3, wordPairs: [{ word: 'monte (sufijo)', reading: 'san', kana: 'さん' }, { word: 'montaña', reading: 'yama', kana: 'やま' }] },
+    { char: '川', reading: 'sen / kawa', meaning: '[N5] río', strokes: 3, wordPairs: [{ word: 'río (lectura On)', reading: 'sen', kana: 'せん' }, { word: 'río (palabra)', reading: 'kawa', kana: 'かわ' }] },
+    { char: '人', reading: 'jin / hito', meaning: '[N5] persona', strokes: 2, wordPairs: [{ word: 'nacionalidad / gente', reading: 'jin / nin', kana: 'じん・にん' }, { word: 'persona', reading: 'hito', kana: 'ひと' }] },
+    { char: '本', reading: 'hon / moto', meaning: '[N5] libro / origen', strokes: 5, wordPairs: [{ word: 'libro', reading: 'hon', kana: 'ほん' }, { word: 'origen', reading: 'moto', kana: 'もと' }] },
+    { char: '学', reading: 'gaku / manabu', meaning: '[N5] estudio / aprender', strokes: 8, wordPairs: [{ word: 'estudio / ciencia', reading: 'gaku', kana: 'がく' }, { word: 'aprender', reading: 'manabu', kana: 'まなぶ' }] },
 
     // --- NIVEL JLPT N4 ---
-    { char: '会', reading: 'kai / a', meaning: '[N4] reunirse / asociación', strokes: 6 },
-    { char: '社', reading: 'sha / yashiro', meaning: '[N4] empresa / santuario', strokes: 7 },
-    { char: '駅', reading: 'eki', meaning: '[N4] estación de tren', strokes: 14 },
-    { char: '電', reading: 'den', meaning: '[N4] electricidad', strokes: 13 },
-    { char: '車', reading: 'sha / kuruma', meaning: '[N4] coche / vehículo', strokes: 7 },
-    { char: '道', reading: 'dō / michi', meaning: '[N4] camino / vía', strokes: 12 },
-    { char: '旅', reading: 'ryo / tabi', meaning: '[N4] viaje', strokes: 10 },
-    { char: '海', reading: 'kai / umi', meaning: '[N4] mar / océano', strokes: 9 },
-    { char: '空', reading: 'kū / sora', meaning: '[N4] cielo / vacío', strokes: 8 },
-    { char: '花', reading: 'ka / hana', meaning: '[N4] flor', strokes: 7 },
-    { char: '春', reading: 'shun / haru', meaning: '[N4] primavera', strokes: 9 },
-    { char: '夏', reading: 'ka / natsu', meaning: '[N4] verano', strokes: 10 },
-    { char: '秋', reading: 'shū / aki', meaning: '[N4] otoño', strokes: 9 },
-    { char: '冬', reading: 'tō / fuyu', meaning: '[N4] invierno', strokes: 5 },
-    { char: '心', reading: 'shin / kokoro', meaning: '[N4] corazón / mente', strokes: 4 },
+    { char: '会', reading: 'kai / au', meaning: '[N4] reunirse / asociación', strokes: 6, wordPairs: [{ word: 'asociación / reunión', reading: 'kai', kana: 'かい' }, { word: 'encontrarse', reading: 'au', kana: 'あう' }] },
+    { char: '社', reading: 'sha / yashiro', meaning: '[N4] empresa / santuario', strokes: 7, wordPairs: [{ word: 'empresa / sociedad', reading: 'sha', kana: 'しゃ' }, { word: 'santuario', reading: 'yashiro', kana: 'やしろ' }] },
+    { char: '駅', reading: 'eki', meaning: '[N4] estación de tren', strokes: 14, wordPairs: [{ word: 'estación', reading: 'eki', kana: 'えき' }] },
+    { char: '電', reading: 'den', meaning: '[N4] electricidad', strokes: 13, wordPairs: [{ word: 'electricidad', reading: 'den', kana: 'でん' }] },
+    { char: '車', reading: 'sha / kuruma', meaning: '[N4] coche / vehículo', strokes: 7, wordPairs: [{ word: 'vehículo', reading: 'sha', kana: 'しゃ' }, { word: 'coche', reading: 'kuruma', kana: 'くるま' }] },
+    { char: '道', reading: 'dō / michi', meaning: '[N4] camino / vía', strokes: 12, wordPairs: [{ word: 'vía / arte', reading: 'dō', kana: 'どう' }, { word: 'camino', reading: 'michi', kana: 'みち' }] },
+    { char: '旅', reading: 'ryo / tabi', meaning: '[N4] viaje', strokes: 10, wordPairs: [{ word: 'viaje (compuesto)', reading: 'ryo', kana: 'りょ' }, { word: 'viaje', reading: 'tabi', kana: 'たび' }] },
+    { char: '海', reading: 'kai / umi', meaning: '[N4] mar / océano', strokes: 9, wordPairs: [{ word: 'océano', reading: 'kai', kana: 'かい' }, { word: 'mar', reading: 'umi', kana: 'うみ' }] },
+    { char: '空', reading: 'kū / sora', meaning: '[N4] cielo / vacío', strokes: 8, wordPairs: [{ word: 'vacío / aire', reading: 'kū', kana: 'くう' }, { word: 'cielo', reading: 'sora', kana: 'そら' }] },
+    { char: '花', reading: 'ka / hana', meaning: '[N4] flor', strokes: 7, wordPairs: [{ word: 'flor (lectura On)', reading: 'ka', kana: 'か' }, { word: 'flor', reading: 'hana', kana: 'はな' }] },
+    { char: '春', reading: 'shun / haru', meaning: '[N4] primavera', strokes: 9, wordPairs: [{ word: 'primavera (On)', reading: 'shun', kana: 'しゅん' }, { word: 'primavera', reading: 'haru', kana: 'はる' }] },
+    { char: '夏', reading: 'ka / natsu', meaning: '[N4] verano', strokes: 10, wordPairs: [{ word: 'verano (On)', reading: 'ka', kana: 'か' }, { word: 'verano', reading: 'natsu', kana: 'なつ' }] },
+    { char: '秋', reading: 'shū / aki', meaning: '[N4] otoño', strokes: 9, wordPairs: [{ word: 'otoño (On)', reading: 'shū', kana: 'しゅう' }, { word: 'otoño', reading: 'aki', kana: 'あき' }] },
+    { char: '冬', reading: 'tō / fuyu', meaning: '[N4] invierno', strokes: 5, wordPairs: [{ word: 'invierno (On)', reading: 'tō', kana: 'とう' }, { word: 'invierno', reading: 'fuyu', kana: 'ふゆ' }] },
+    { char: '心', reading: 'shin / kokoro', meaning: '[N4] corazón / mente', strokes: 4, wordPairs: [{ word: 'mente / espíritu', reading: 'shin', kana: 'しん' }, { word: 'corazón', reading: 'kokoro', kana: 'こころ' }] },
 
-    // --- NIVEL JLPT N3 ---
-    { char: '愛', reading: 'ai', meaning: '[N3] amor / afecto', strokes: 13 },
-    { char: '夢', reading: 'mu / yume', meaning: '[N3] sueño / ilusión', strokes: 13 },
-    { char: '希', reading: 'ki', meaning: '[N3] esperanza / deseo', strokes: 7 },
-    { char: '望', reading: 'bō / nozo', meaning: '[N3] anhelo / observar', strokes: 11 },
-    { char: '和', reading: 'wa / yawa', meaning: '[N3] armonía / paz / Japón', strokes: 8 },
-    { char: '平', reading: 'hei / tai', meaning: '[N3] plano / paz', strokes: 5 },
-    { char: '幸', reading: 'kō / shiawa', meaning: '[N3] felicidad / fortuna', strokes: 8 },
-    { char: '感', reading: 'kan', meaning: '[N3] sentimiento / emoción', strokes: 13 },
-    { char: '情', reading: 'jō / nasa', meaning: '[N3] emoción / información', strokes: 11 },
-    { char: '信', reading: 'shin', meaning: '[N3] fe / confianza', strokes: 9 },
-    { char: '努', reading: 'do / tsuto', meaning: '[N3] esfuerzo', strokes: 7 },
-    { char: '力', reading: 'ryoku / chikara', meaning: '[N3] fuerza / poder', strokes: 2 },
-    { char: '美', reading: 'bi / utsuku', meaning: '[N3] belleza', strokes: 9 },
-    { char: '自然', reading: 'shizen', meaning: '[N3] naturaleza', strokes: 15 },
-    { char: '未来', reading: 'mirai', meaning: '[N3] futuro', strokes: 12 },
-
-    // --- NIVEL JLPT N2 ---
-    { char: '経', reading: 'kei / he', meaning: '[N2] economía / transcurrir', strokes: 11 },
-    { char: '済', reading: 'sai / su', meaning: '[N2] terminar / aliviar', strokes: 11 },
-    { char: '環', reading: 'kan', meaning: '[N2] entorno / anillo', strokes: 17 },
-    { char: '境', reading: 'kyō / sakai', meaning: '[N2] frontera / ambiente', strokes: 14 },
-    { char: '創', reading: 'sō / tsuku', meaning: '[N2] crear / fundar', strokes: 12 },
-    { char: '造', reading: 'zō / tsuku', meaning: '[N2] construir / fabricar', strokes: 10 },
-    { char: '挑', reading: 'chō / ido', meaning: '[N2] desafiar / retar', strokes: 9 },
-    { char: '戦', reading: 'sen / tataka', meaning: '[N2] lucha / batalla', strokes: 13 },
-    { char: '優', reading: 'yū / yasa', meaning: '[N2] amable / superior', strokes: 17 },
-    { char: '雅', reading: 'ga / miya', meaning: '[N2] elegancia / gracia', strokes: 13 },
-    { char: '響', reading: 'kyō / hibi', meaning: '[N2] eco / resonar', strokes: 20 },
-    { char: '輝', reading: 'ki / kagaya', meaning: '[N2] brillar / resplandor', strokes: 15 },
-    { char: '誠', reading: 'sei / makoto', meaning: '[N2] sinceridad / verdad', strokes: 13 },
-    { char: '絆', reading: 'han / kizuna', meaning: '[N2] vínculo / lazo', strokes: 11 },
-    { char: '極', reading: 'kyoku / kiwa', meaning: '[N2] extremo / polo', strokes: 12 },
-
-    // --- NIVEL JLPT N1 ---
-    { char: '哲', reading: 'tetsu', meaning: '[N1] filosofía / sabiduría', strokes: 10 },
-    { char: '魂', reading: 'kon / tamashii', meaning: '[N1] alma / espíritu', strokes: 14 },
-    { char: '凛', reading: 'rin', meaning: '[N1] digno / sereno / frío', strokes: 15 },
-    { char: '悠', reading: 'yū', meaning: '[N1] eterno / tranquilo', strokes: 11 },
-    { char: '翠', reading: 'sui / midori', meaning: '[N1] verde jade / esmeralda', strokes: 14 },
-    { char: '蒼', reading: 'sō / ao', meaning: '[N1] azul profundo', strokes: 13 },
-    { char: '玄', reading: 'gen', meaning: '[N1] misterioso / profundo', strokes: 5 },
-    { char: '幽', reading: 'yū', meaning: '[N1] sutil / recóndito', strokes: 9 },
-    { char: '暁', reading: 'gyō / akatsuki', meaning: '[N1] amanecer / alba', strokes: 12 },
-    { char: '宵', reading: 'shō / yoi', meaning: '[N1] anochecer / víspera', strokes: 10 },
-    { char: '雅', reading: 'ga / miya', meaning: '[N1] refinamiento', strokes: 13 },
-    { char: '瞬', reading: 'shun / matata', meaning: '[N1] instante / parpadeo', strokes: 18 },
-    { char: '煌', reading: 'kō / kirame', meaning: '[N1] destello / centelleo', strokes: 13 },
-    { char: '奏', reading: 'sō / kana', meaning: '[N1] interpretar música', strokes: 9 },
-    { char: '翔', reading: 'shō / kake', meaning: '[N1] volar alto / planear', strokes: 12 },
-  ],
+    // --- NIVEL JLPT N3-N1 ---
+    { char: '愛', reading: 'ai', meaning: '[N3] amor / afecto', strokes: 13, wordPairs: [{ word: 'amor', reading: 'ai', kana: 'あい' }] },
+    { char: '夢', reading: 'mu / yume', meaning: '[N3] sueño / ilusión', strokes: 13, wordPairs: [{ word: 'ilusión', reading: 'mu', kana: 'む' }, { word: 'sueño', reading: 'yume', kana: 'ゆめ' }] },
+    { char: '希', reading: 'ki', meaning: '[N3] esperanza / deseo', strokes: 7, wordPairs: [{ word: 'esperanza', reading: 'ki', kana: 'き' }] },
+    { char: '望', reading: 'bō / nozomu', meaning: '[N3] anhelo / observar', strokes: 11, wordPairs: [{ word: 'anhelo', reading: 'bō', kana: 'ぼう' }, { word: 'desear', reading: 'nozomu', kana: 'のぞむ' }] },
+{ char: '和', reading: 'wa / yawaragu', meaning: '[N3] armonía / paz', strokes: 8, wordPairs: [{ word: 'armonía / Japón', reading: 'wa', kana: 'わ' }, { word: 'calmarse', reading: 'yawaragu', kana: 'やわらぐ' }] },
+{ char: '平', reading: 'hei / taira', meaning: '[N3] plano / paz', strokes: 5, wordPairs: [{ word: 'paz / igualdad', reading: 'hei', kana: 'へい' }, { word: 'plano', reading: 'taira', kana: 'たいら' }] },
+{ char: '幸', reading: 'kō / shiawase', meaning: '[N3] felicidad / fortuna', strokes: 8, wordPairs: [{ word: 'fortuna', reading: 'kō', kana: 'こう' }, { word: 'felicidad', reading: 'shiawase', kana: 'しあわせ' }] },
+{ char: '感', reading: 'kan', meaning: '[N3] sentimiento / emoción', strokes: 13, wordPairs: [{ word: 'sentimiento', reading: 'kan', kana: 'かん' }] },
+{ char: '情', reading: 'jō / nasake', meaning: '[N3] emoción / compasión', strokes: 11, wordPairs: [{ word: 'emoción / info', reading: 'jō', kana: 'じょう' }, { word: 'compasión', reading: 'nasake', kana: 'なさけ' }] },
+{ char: '信', reading: 'shin', meaning: '[N3] fe / confianza', strokes: 9, wordPairs: [{ word: 'confianza', reading: 'shin', kana: 'しん' }] },
+{ char: '努', reading: 'do / tsutomeru', meaning: '[N3] esfuerzo', strokes: 7, wordPairs: [{ word: 'esfuerzo', reading: 'do', kana: 'ど' }, { word: 'esforzarse', reading: 'tsutomeru', kana: 'つとめる' }] },
+{ char: '力', reading: 'ryoku / chikara', meaning: '[N3] fuerza / poder', strokes: 2, wordPairs: [{ word: 'poder', reading: 'ryoku', kana: 'りょく' }, { word: 'fuerza', reading: 'chikara', kana: 'ちから' }] },
+{ char: '美', reading: 'bi / utsukushii', meaning: '[N3] belleza', strokes: 9, wordPairs: [{ word: 'belleza', reading: 'bi', kana: 'び' }, { word: 'hermoso', reading: 'utsukushii', kana: 'うつくしい' }] },
+{ char: '自然', reading: 'shizen', meaning: '[N3] naturaleza', strokes: 15, wordPairs: [{ word: 'naturaleza', reading: 'shizen', kana: 'しぜん' }] },
+{ char: '未来', reading: 'mirai', meaning: '[N3] futuro', strokes: 12, wordPairs: [{ word: 'futuro', reading: 'mirai', kana: 'みらい' }] },
+{ char: '経', reading: 'kei / heru', meaning: '[N2] economía / transcurrir', strokes: 11, wordPairs: [{ word: 'economía', reading: 'kei', kana: 'けい' }, { word: 'transcurrir', reading: 'heru', kana: 'へる' }] },
+{ char: '済', reading: 'sai / sumu', meaning: '[N2] terminar / aliviar', strokes: 11, wordPairs: [{ word: 'aliviar / economía', reading: 'sai', kana: 'さい' }, { word: 'terminar', reading: 'sumu', kana: 'すむ' }] },
+{ char: '環', reading: 'kan', meaning: '[N2] entorno / anillo', strokes: 17, wordPairs: [{ word: 'entorno', reading: 'kan', kana: 'かん' }] },
+{ char: '境', reading: 'kyō / sakai', meaning: '[N2] frontera / ambiente', strokes: 14, wordPairs: [{ word: 'ambiente', reading: 'kyō', kana: 'きょう' }, { word: 'frontera', reading: 'sakai', kana: 'さかい' }] },
+{ char: '創', reading: 'sō / tsukuru', meaning: '[N2] crear / fundar', strokes: 12, wordPairs: [{ word: 'fundar', reading: 'sō', kana: 'そう' }, { word: 'crear', reading: 'tsukuru', kana: 'つくる' }] },
+{ char: '造', reading: 'zō / tsukuru', meaning: '[N2] construir / fabricar', strokes: 10, wordPairs: [{ word: 'construcción', reading: 'zō', kana: 'ぞう' }, { word: 'fabricar', reading: 'tsukuru', kana: 'つくる' }] },
+{ char: '挑', reading: 'chō / idomu', meaning: '[N2] desafiar / retar', strokes: 9, wordPairs: [{ word: 'desafío', reading: 'chō', kana: 'ちょう' }, { word: 'retar', reading: 'idomu', kana: 'いどむ' }] },
+{ char: '戦', reading: 'sen / tatakau', meaning: '[N2] lucha / batalla', strokes: 13, wordPairs: [{ word: 'guerra / batalla', reading: 'sen', kana: 'せん' }, { word: 'luchar', reading: 'tatakau', kana: 'たたかう' }] },
+{ char: '優', reading: 'yū / yasashii', meaning: '[N2] amable / superior', strokes: 17, wordPairs: [{ word: 'superior', reading: 'yū', kana: 'ゆう' }, { word: 'amable', reading: 'yasashii', kana: 'やさしい' }] },
+{ char: '雅', reading: 'ga / miyabi', meaning: '[N2] elegancia / gracia', strokes: 13, wordPairs: [{ word: 'elegancia', reading: 'ga', kana: 'が' }, { word: 'refinamiento', reading: 'miyabi', kana: 'みやび' }] },
+{ char: '響', reading: 'kyō / hibiku', meaning: '[N2] eco / resonar', strokes: 20, wordPairs: [{ word: 'eco', reading: 'kyō', kana: 'きょう' }, { word: 'resonar', reading: 'hibiku', kana: 'ひびく' }] },
+{ char: '輝', reading: 'ki / kagayaku', meaning: '[N2] brillar / resplandor', strokes: 15, wordPairs: [{ word: 'resplandor', reading: 'ki', kana: 'き' }, { word: 'brillar', reading: 'kagayaku', kana: 'かがやく' }] },
+{ char: '誠', reading: 'sei / makoto', meaning: '[N2] sinceridad / verdad', strokes: 13, wordPairs: [{ word: 'sinceridad', reading: 'sei', kana: 'せい' }, { word: 'verdad', reading: 'makoto', kana: 'まこと' }] },
+{ char: '絆', reading: 'han / kizuna', meaning: '[N2] vínculo / lazo', strokes: 11, wordPairs: [{ word: 'lazo', reading: 'han', kana: 'はん' }, { word: 'vínculo', reading: 'kizuna', kana: 'きずな' }] },
+{ char: '極', reading: 'kyoku / kiwameru', meaning: '[N2] extremo / polo', strokes: 12, wordPairs: [{ word: 'polo / extremo', reading: 'kyoku', kana: 'きょく' }, { word: 'dominar', reading: 'kiwameru', kana: 'きわめる' }] },
+{ char: '哲', reading: 'tetsu', meaning: '[N1] filosofía / sabiduría', strokes: 10, wordPairs: [{ word: 'filosofía', reading: 'tetsu', kana: 'てつ' }] },
+{ char: '魂', reading: 'kon / tamashii', meaning: '[N1] alma / espíritu', strokes: 14, wordPairs: [{ word: 'espíritu', reading: 'kon', kana: 'こん' }, { word: 'alma', reading: 'tamashii', kana: 'たましい' }] },
+{ char: '凛', reading: 'rin', meaning: '[N1] digno / sereno', strokes: 15, wordPairs: [{ word: 'digno / sereno', reading: 'rin', kana: 'りん' }] },
+{ char: '悠', reading: 'yū', meaning: '[N1] eterno / tranquilo', strokes: 11, wordPairs: [{ word: 'eterno / tranquilo', reading: 'yū', kana: 'ゆう' }] },
+{ char: '翠', reading: 'sui / midori', meaning: '[N1] verde jade / esmeralda', strokes: 14, wordPairs: [{ word: 'jade', reading: 'sui', kana: 'すい' }, { word: 'verde', reading: 'midori', kana: 'みどり' }] },
+{ char: '蒼', reading: 'sō / aoi', meaning: '[N1] azul profundo', strokes: 13, wordPairs: [{ word: 'azul intenso', reading: 'sō', kana: 'そう' }, { word: 'azul', reading: 'aoi', kana: 'あおい' }] },
+{ char: '玄', reading: 'gen', meaning: '[N1] misterioso / profundo', strokes: 5, wordPairs: [{ word: 'misterioso', reading: 'gen', kana: 'げん' }] },
+{ char: '幽', reading: 'yū', meaning: '[N1] sutil / recóndito', strokes: 9, wordPairs: [{ word: 'sutil / recóndito', reading: 'yū', kana: 'ゆう' }] },
+{ char: '暁', reading: 'gyō / akatsuki', meaning: '[N1] amanecer / alba', strokes: 12, wordPairs: [{ word: 'alba', reading: 'gyō', kana: 'ぎょう' }, { word: 'amanecer', reading: 'akatsuki', kana: 'あかつき' }] },
+{ char: '宵', reading: 'shō / yoi', meaning: '[N1] anochecer / víspera', strokes: 10, wordPairs: [{ word: 'víspera', reading: 'shō', kana: 'しょう' }, { word: 'anochecer', reading: 'yoi', kana: 'よい' }] },
+{ char: '瞬', reading: 'shun / matataku', meaning: '[N1] instante / parpadeo', strokes: 18, wordPairs: [{ word: 'instante', reading: 'shun', kana: 'しゅん' }, { word: 'parpadear', reading: 'matataku', kana: 'またたく' }] },
+{ char: '煌', reading: 'kō / kirameku', meaning: '[N1] destello / centelleo', strokes: 13, wordPairs: [{ word: 'destello', reading: 'kō', kana: 'こう' }, { word: 'centellear', reading: 'kirameku', kana: 'きらめく' }] },
+{ char: '奏', reading: 'sō / kanaderu', meaning: '[N1] interpretar música', strokes: 9, wordPairs: [{ word: 'concierto', reading: 'sō', kana: 'そう' }, { word: 'tocar música', reading: 'kanaderu', kana: 'かなでる' }] },
+{ char: '翔', reading: 'shō / kakeru', meaning: '[N1] volar alto / planear', strokes: 12, wordPairs: [{ word: 'planear', reading: 'shō', kana: 'しょう' }, { word: 'volar alto', reading: 'kakeru', kana: 'かける' }] },
+],
 };
-
-
 interface ChatTurnItem {
   id: string;
   role: 'user' | 'sensei';
@@ -251,7 +247,7 @@ export function PracticeView({
   onRefreshDashboard,
   onRequireAuth,
 }: PracticeViewProps) {
-    const { lang, t } = useLanguage();
+  const { lang, t } = useLanguage();
   const p = t.practice;
   const EXTRA_SCENARIOS = [
     {
@@ -305,7 +301,6 @@ export function PracticeView({
   ];
   const scenarios = [...p.scenarios, ...EXTRA_SCENARIOS];
 
-
   const [mode, setMode] = useState<PracticeMode>(initialMode);
 
   useEffect(() => {
@@ -332,7 +327,6 @@ export function PracticeView({
   const [turns, setTurns] = useState<ChatTurnItem[]>([
     { id: 'welcome', role: 'sensei', ja: scenarios[0].openingJa, es: scenarios[0].openingSub },
   ]);
-
   const handleScenarioChange = (nextId: string) => {
     setScenario(nextId);
     const sc = scenarios.find((s) => s.id === nextId) || scenarios[0];
@@ -341,27 +335,27 @@ export function PracticeView({
   };
 
   const playSenseiLine = async (
-  ja: string,
-  cachedB64?: string | null,
-  cachedMime?: string | null,
-  turnId?: string
-) => {
-  setPlayProgress(0);
-  if (turnId) setPlayingTurnId(turnId);
-  try {
-    if (cachedB64 && cachedB64 !== 'BROWSER_TTS') {
-      await playBase64Audio(cachedB64, cachedMime || 'audio/wav', (r) => setPlayProgress(r));
-      return;
-    }
-    const tts = await api.synthesizeSpeech(ja, voiceName, pace);
-    await playBase64Audio(tts.audioBase64, tts.mimeType, (r) => setPlayProgress(r));
-  } catch (err) {
-    setOralError(err instanceof Error ? err.message : p.audioPlayError);
-  } finally {
-    setPlayingTurnId(null);
+    ja: string,
+    cachedB64?: string | null,
+    cachedMime?: string | null,
+    turnId?: string
+  ) => {
     setPlayProgress(0);
-  }
-};
+    if (turnId) setPlayingTurnId(turnId);
+    try {
+      if (cachedB64 && cachedB64 !== 'BROWSER_TTS') {
+        await playBase64Audio(cachedB64, cachedMime || 'audio/wav', (r) => setPlayProgress(r));
+        return;
+      }
+      const tts = await api.synthesizeSpeech(ja, voiceName, pace);
+      await playBase64Audio(tts.audioBase64, tts.mimeType, (r) => setPlayProgress(r));
+    } catch (err) {
+      setOralError(err instanceof Error ? err.message : p.audioPlayError);
+    } finally {
+      setPlayingTurnId(null);
+      setPlayProgress(0);
+    }
+  };
 
   const submitOralPayload = async (payload: { audioBase64?: string; audioMimeType?: string; userText?: string }) => {
     setOralLoading(true);
@@ -483,7 +477,6 @@ export function PracticeView({
     if (!oralInput.trim() || oralLoading) return;
     submitOralPayload({ userText: oralInput.trim() });
   };
-
   // 2. SRS SPACED REPETITION STATE
   const [srsCards, setSrsCards] = useState<SrsCard[]>([]);
   const [srsGuest, setSrsGuest] = useState(false);
@@ -498,6 +491,22 @@ export function PracticeView({
   const [newReading, setNewReading] = useState('');
   const [newBack, setNewBack] = useState('');
   const [newLevel, setNewLevel] = useState<JlptLevel>('N5');
+  const [srsPlaying, setSrsPlaying] = useState(false);
+  const [srsProgress, setSrsProgress] = useState(0);
+
+  const playSrsCardAudio = async (ja: string) => {
+    setSrsProgress(0);
+    setSrsPlaying(true);
+    try {
+      const tts = await api.synthesizeSpeech(ja, voiceName, pace);
+      await playBase64Audio(tts.audioBase64, tts.mimeType, (r) => setSrsProgress(r));
+    } catch (err) {
+      setSrsFeedback(err instanceof Error ? err.message : p.audioPlayError);
+    } finally {
+      setSrsPlaying(false);
+      setSrsProgress(0);
+    }
+  };
 
   const loadSrs = () => {
     if (!user) {
@@ -581,7 +590,6 @@ export function PracticeView({
       setSrsFeedback(err instanceof Error ? err.message : t.errors.fallbackMsg);
     }
   };
-
   // 3. SHODO WRITING CANVAS STATE
   const [scriptType, setScriptType] = useState<'hiragana' | 'katakana' | 'kanji'>('hiragana');
   const [selectedCharIdx, setSelectedCharIdx] = useState(0);
@@ -696,7 +704,6 @@ export function PracticeView({
       setWritingLoading(false);
     }
   };
-
   return (
     <div className="space-y-8 pb-16">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#DFD9CD] dark:border-[#262C36] pb-6">
@@ -707,7 +714,7 @@ export function PracticeView({
           </h1>
         </div>
 
-                <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#ECE8DF] dark:bg-[#191C22] border border-[#DFD9CD] dark:border-[#262C36] self-start">
+        <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#ECE8DF] dark:bg-[#191C22] border border-[#DFD9CD] dark:border-[#262C36] self-start">
           {(
             [
               { id: 'oral', label: p.tabOral },
@@ -726,7 +733,7 @@ export function PracticeView({
                   : 'text-[#5A606B] dark:text-[#9BA1AE] hover:text-[#1A1D21] dark:hover:text-[#F2EFE9]'
               }`}
             >
-               {m.label}
+              {m.label}
             </button>
           ))}
         </div>
@@ -763,33 +770,32 @@ export function PracticeView({
             <div className="p-6 space-y-6 max-h-[520px] overflow-y-auto">
               {turns.map((turn) => (
                 <div key={turn.id} className="space-y-3">
-                                 {turn.role === 'sensei' ? (
-                 <div className="flex items-start justify-between gap-4 p-4 rounded-xl bg-[#F7F5F0] dark:bg-[#111317]">
-                   <div className="space-y-2 flex-1">
-                     <p className="text-xs font-medium text-[#C9372C] dark:text-[#E04F44]">Sensei</p>
-                     <KaraokePhrase
-  ja={turn.ja}
-  es={turn.es}
-  isPlaying={playingTurnId === turn.id}
-  progress={playingTurnId === turn.id ? playProgress : 0}
-/>
-
-                     {turn.reading && (
-                       <p className="font-jp text-xs text-[#5A606B] dark:text-[#9BA1AE]">
-                         {turn.reading} {turn.romaji ? `· ${turn.romaji}` : ''}
-                       </p>
-                     )}
-                   </div>
-                   <button
-                     type="button"
-                     onClick={() => playSenseiLine(turn.ja, turn.audioBase64, turn.audioMimeType, turn.id)}
-                     aria-label={p.senseiHeader}
-                     className="p-2.5 rounded-lg border border-[#DFD9CD] dark:border-[#2C323E] bg-white dark:bg-[#191C22] text-[#1E3A5F] dark:text-[#7FAEE3] hover:border-[#C9372C] hover:text-[#C9372C] shrink-0 cursor-pointer"
-                   >
-                     <Volume2 className="w-4 h-4" />
-                   </button>
-                 </div>
-               ) : (
+                  {turn.role === 'sensei' ? (
+                    <div className="flex items-start justify-between gap-4 p-4 rounded-xl bg-[#F7F5F0] dark:bg-[#111317]">
+                      <div className="space-y-2 flex-1">
+                        <p className="text-xs font-medium text-[#C9372C] dark:text-[#E04F44]">Sensei</p>
+                        <KaraokePhrase
+                          ja={turn.ja}
+                          es={turn.es}
+                          isPlaying={playingTurnId === turn.id}
+                          progress={playingTurnId === turn.id ? playProgress : 0}
+                        />
+                        {turn.reading && (
+                          <p className="font-jp text-xs text-[#5A606B] dark:text-[#9BA1AE]">
+                            {turn.reading} {turn.romaji ? `· ${turn.romaji}` : ''}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => playSenseiLine(turn.ja, turn.audioBase64, turn.audioMimeType, turn.id)}
+                        aria-label={p.senseiHeader}
+                        className="p-2.5 rounded-lg border border-[#DFD9CD] dark:border-[#2C323E] bg-white dark:bg-[#191C22] text-[#1E3A5F] dark:text-[#7FAEE3] hover:border-[#C9372C] hover:text-[#C9372C] shrink-0 cursor-pointer"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ) : (
                     <div className="space-y-3">
                       <div className="p-4 rounded-xl border border-[#1E3A5F]/25 dark:border-[#5B8CC4]/30 bg-white dark:bg-[#1C212B]">
                         <div className="flex items-center justify-between gap-3">
@@ -915,7 +921,6 @@ export function PracticeView({
               </form>
             </div>
           </div>
-
           <aside className="lg:col-span-4 rounded-2xl bg-white dark:bg-[#191C22] border border-[#DFD9CD] dark:border-[#262C36] p-6 space-y-6">
             <div>
               <h3 className="font-display text-xl font-semibold text-[#1A1D21] dark:text-[#F2EFE9]">
@@ -1096,7 +1101,7 @@ export function PracticeView({
                   </span>
                   <button
                     type="button"
-                    onClick={() => playSenseiLine(activeCard.front)}
+                    onClick={() => playSrsCardAudio(activeCard.front)}
                     className="inline-flex items-center gap-1.5 text-[#1E3A5F] dark:text-[#7FAEE3] hover:text-[#C9372C] cursor-pointer"
                   >
                     <Volume2 className="w-4 h-4" />
@@ -1104,104 +1109,88 @@ export function PracticeView({
                   </button>
                 </div>
 
-                <div className="py-10 space-y-4">
-                  <p className="font-jp-serif text-5xl sm:text-6xl font-medium text-[#1A1D21] dark:text-[#F2EFE9]">
-                    {activeCard.front}
-                  </p>
+                <div className="py-8 space-y-4">
                   {flipped ? (
-                    <div className="space-y-2 pt-4 border-t border-[#ECE8DF] dark:border-[#262C36] max-w-md mx-auto">
-                      <p className="font-jp text-lg text-[#C9372C] dark:text-[#E04F44]">{activeCard.reading}</p>
-                      <p className="text-base font-medium text-[#1A1D21] dark:text-[#F2EFE9]">{activeCard.back}</p>
-                      {activeCard.hint && (
-                        <p className="text-xs text-[#5A606B] dark:text-[#9BA1AE]">{activeCard.hint}</p>
-                      )}
-                    </div>
-                  ) : (
-                    <p className="text-xs text-[#5A606B] dark:text-[#9BA1AE]">{p.revealHint}</p>
-                  )}
-                </div>
+                    <div className="space-y-4 max-w-lg mx-auto text-left">
+                      <div className="flex justify-center">
+                        <KaraokePhrase
+                          ja={activeCard.front}
+                          es={activeCard.back}
+                          isPlaying={srsPlaying}
+                          progress={srsProgress}
+                        />
+                      </div>
+{activeCard.reading}
+{activeCard.hint && (
+{activeCard.hint}
+)}
 
-                <div>
-                  {!flipped ? (
-                    <button
-                      type="button"
-                      onClick={() => setFlipped(true)}
-                      className="px-6 py-2.5 rounded-lg text-sm font-medium bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-[#4978B0] text-white transition-colors cursor-pointer"
-                    >
-                      {p.showAnswer}
-                    </button>
-                  ) : (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => handleRateCard(1)}
-                        className="py-2.5 px-3 rounded-lg border border-[#C9372C]/40 text-xs font-medium text-[#C9372C] dark:text-[#F06B60] hover:bg-[#C9372C]/10 cursor-pointer"
-                      >
-                        {p.rateAgain}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRateCard(3)}
-                        className="py-2.5 px-3 rounded-lg border border-[#B06D22]/40 text-xs font-medium text-[#8C5416] dark:text-[#E0A765] hover:bg-[#B06D22]/10 cursor-pointer"
-                      >
-                        {p.rateHard}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRateCard(4)}
-                        className="py-2.5 px-3 rounded-lg border border-[#1E3A5F]/40 text-xs font-medium text-[#1E3A5F] dark:text-[#7FAEE3] hover:bg-[#1E3A5F]/10 cursor-pointer"
-                      >
-                        {p.rateGood}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleRateCard(5)}
-                        className="py-2.5 px-3 rounded-lg border border-[#2E6F52]/40 text-xs font-medium text-[#2E6F52] dark:text-[#5DC293] hover:bg-[#2E6F52]/10 cursor-pointer"
-                      >
-                        {p.rateEasy}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="p-10 text-center rounded-2xl bg-white dark:bg-[#191C22] border border-[#DFD9CD] dark:border-[#262C36]">
-                <p className="text-sm text-[#5A606B] dark:text-[#9BA1AE]">{p.noCards}</p>
-              </div>
-            )}
 
-            {srsFeedback && <p className="text-xs text-[#5A606B] dark:text-[#9BA1AE]">{srsFeedback}</p>}
-          </div>
+) : (
+<>
+{activeCard.front}
+{p.revealHint}
+</>
+)}
+{!flipped ? (
+<button
+type="button"
+onClick={() => setFlipped(true)}
+className="px-6 py-2.5 rounded-lg text-sm font-medium bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-[#4978B0] text-white transition-colors cursor-pointer"
+>
+{p.showAnswer}
 
-          <aside className="lg:col-span-4 rounded-2xl bg-white dark:bg-[#191C22] border border-[#DFD9CD] dark:border-[#262C36] p-6 space-y-4">
-            <h3 className="font-display text-xl font-semibold text-[#1A1D21] dark:text-[#F2EFE9]">{p.sm2Title}</h3>
-            <p className="text-xs text-[#4A505A] dark:text-[#B3B8C4] leading-relaxed">{p.sm2Desc}</p>
-            <div className="pt-3 border-t border-[#ECE8DF] dark:border-[#262C36] space-y-2 text-xs text-[#5A606B] dark:text-[#9BA1AE]">
-              <p>
-                {p.totalDeck}{' '}
-                <strong className="font-mono-num text-[#1A1D21] dark:text-[#F2EFE9]">{srsCards.length}</strong>
-              </p>
-              <p>
-                {p.deckStateLabel}{' '}
-                <strong className="text-[#1A1D21] dark:text-[#F2EFE9]">
-                  {srsGuest ? p.deckGuestState : p.deckSyncedState}
-                </strong>
-              </p>
-            </div>
-            {srsGuest && (
-              <button
-                type="button"
-                onClick={onRequireAuth}
-                className="w-full py-2.5 px-4 rounded-lg text-xs font-medium bg-[#C9372C] text-white cursor-pointer"
-              >
-                {p.signInToSaveDeck}
-              </button>
-            )}
-          </aside>
-        </div>
-      )}
+) : (
 
-      {mode === 'escritura' && (
+<button
+type="button"
+onClick={() => handleRateCard(1)}
+className="py-2.5 px-3 rounded-lg border border-[#C9372C]/40 text-xs font-medium text-[#C9372C] dark:text-[#F06B60] hover:bg-[#C9372C]/10 cursor-pointer"
+>
+{p.rateAgain}
+
+<button
+type="button"
+onClick={() => handleRateCard(3)}
+className="py-2.5 px-3 rounded-lg border border-[#B06D22]/40 text-xs font-medium text-[#8C5416] dark:text-[#E0A765] hover:bg-[#B06D22]/10 cursor-pointer"
+>
+{p.rateHard}
+
+<button
+type="button"
+onClick={() => handleRateCard(4)}
+className="py-2.5 px-3 rounded-lg border border-[#1E3A5F]/40 text-xs font-medium text-[#1E3A5F] dark:text-[#7FAEE3] hover:bg-[#1E3A5F]/10 cursor-pointer"
+>
+{p.rateGood}
+
+<button
+type="button"
+onClick={() => handleRateCard(5)}
+className="py-2.5 px-3 rounded-lg border border-[#2E6F52]/40 text-xs font-medium text-[#2E6F52] dark:text-[#5DC293] hover:bg-[#2E6F52]/10 cursor-pointer"
+>
+{p.rateEasy}
+
+
+)}
+
+
+) : (
+{p.noCards}
+)}
+{srsFeedback && {srsFeedback}}
+{p.sm2Title}
+{p.sm2Desc}
+{p.totalDeck}{' '}
+{p.deckStateLabel}{' '}
+{srsGuest && (
+
+{p.signInToSaveDeck}
+
+)}
+
+
+)}
+        {mode === 'escritura' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#191C22] border border-[#DFD9CD] dark:border-[#262C36] p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1225,6 +1214,35 @@ export function PracticeView({
                 {p.listenChar}
               </button>
             </div>
+
+            {/* Desglose de pronunciación de ambas palabras del Kanji */}
+            {scriptType === 'kanji' && currentChar.wordPairs && currentChar.wordPairs.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {currentChar.wordPairs.map((wp, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] dark:bg-[#111317] border border-[#DFD9CD] dark:border-[#262C36]"
+                  >
+                    <div>
+                      <p className="text-xs font-semibold text-[#1A1D21] dark:text-[#F2EFE9]">
+                        {wp.word}
+                      </p>
+                      <p className="text-xs text-[#C9372C] dark:text-[#E04F44] font-medium mt-0.5">
+                        {wp.kana} <span className="text-[#5A606B] dark:text-[#9BA1AE]">({wp.reading})</span>
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => playSenseiLine(wp.kana)}
+                      aria-label={`Escuchar ${wp.word}`}
+                      className="p-2 rounded-lg bg-white dark:bg-[#191C22] border border-[#DFD9CD] dark:border-[#2C323E] text-[#1E3A5F] dark:text-[#7FAEE3] hover:border-[#C9372C] hover:text-[#C9372C] cursor-pointer shrink-0"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
 
             <div className="relative mx-auto w-full max-w-[360px] aspect-square rounded-xl border-2 border-[#1A1D21]/20 dark:border-[#DFD9CD]/30 bg-[#FBF9F5] overflow-hidden touch-none select-none">
               <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 360 360" aria-hidden="true">
@@ -1327,7 +1345,7 @@ export function PracticeView({
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2.5">
               {currentCharList.map((item, idx) => (
                 <button
-                  key={item.char}
+                  key={`${item.char}-${idx}`}
                   type="button"
                   onClick={() => setSelectedCharIdx(idx)}
                   className={`p-3 rounded-xl border text-center transition-colors cursor-pointer ${
@@ -1353,8 +1371,8 @@ export function PracticeView({
           </aside>
         </div>
       )}
-      {mode === 'libros' && <PracticasSection />}
 
+      {mode === 'libros' && <PracticasSection />}
     </div>
   );
 }
