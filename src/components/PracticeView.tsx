@@ -1120,76 +1120,117 @@ export function PracticeView({
                           progress={srsProgress}
                         />
                       </div>
-{activeCard.reading}
-{activeCard.hint && (
-{activeCard.hint}
-)}
+                      <div className="text-center space-y-1.5 pt-3 border-t border-[#ECE8DF] dark:border-[#262C36]">
+                        <p className="font-jp text-base text-[#C9372C] dark:text-[#E04F44]">
+                          {activeCard.reading}
+                        </p>
+                        {activeCard.hint && (
+                          <p className="text-xs text-[#5A606B] dark:text-[#9BA1AE]">
+                            {activeCard.hint}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="font-jp-serif text-5xl sm:text-6xl font-medium text-[#1A1D21] dark:text-[#F2EFE9]">
+                        {activeCard.front}
+                      </p>
+                      <p className="text-xs text-[#5A606B] dark:text-[#9BA1AE]">
+                        {p.revealHint}
+                      </p>
+                    </>
+                  )}
+                </div>
 
+                <div>
+                  {!flipped ? (
+                    <button
+                      type="button"
+                      onClick={() => setFlipped(true)}
+                      className="px-6 py-2.5 rounded-lg text-sm font-medium bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-[#4978B0] text-white transition-colors cursor-pointer"
+                    >
+                      {p.showAnswer}
+                    </button>
+                  ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => handleRateCard(1)}
+                        className="py-2.5 px-3 rounded-lg border border-[#C9372C]/40 text-xs font-medium text-[#C9372C] dark:text-[#F06B60] hover:bg-[#C9372C]/10 cursor-pointer"
+                      >
+                        {p.rateAgain}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRateCard(3)}
+                        className="py-2.5 px-3 rounded-lg border border-[#B06D22]/40 text-xs font-medium text-[#8C5416] dark:text-[#E0A765] hover:bg-[#B06D22]/10 cursor-pointer"
+                      >
+                        {p.rateHard}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRateCard(4)}
+                        className="py-2.5 px-3 rounded-lg border border-[#1E3A5F]/40 text-xs font-medium text-[#1E3A5F] dark:text-[#7FAEE3] hover:bg-[#1E3A5F]/10 cursor-pointer"
+                      >
+                        {p.rateGood}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleRateCard(5)}
+                        className="py-2.5 px-3 rounded-lg border border-[#2E6F52]/40 text-xs font-medium text-[#2E6F52] dark:text-[#5DC293] hover:bg-[#2E6F52]/10 cursor-pointer"
+                      >
+                        {p.rateEasy}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="p-10 text-center rounded-2xl bg-white dark:bg-[#191C22] border border-[#DFD9CD] dark:border-[#262C36]">
+                <p className="text-sm text-[#5A606B] dark:text-[#9BA1AE]">{p.noCards}</p>
+              </div>
+            )}
 
-) : (
-<>
-{activeCard.front}
-{p.revealHint}
-</>
-)}
-{!flipped ? (
-<button
-type="button"
-onClick={() => setFlipped(true)}
-className="px-6 py-2.5 rounded-lg text-sm font-medium bg-[#1E3A5F] hover:bg-[#162C49] dark:bg-[#4978B0] text-white transition-colors cursor-pointer"
->
-{p.showAnswer}
+            {srsFeedback && (
+              <p className="text-xs text-[#5A606B] dark:text-[#9BA1AE]">{srsFeedback}</p>
+            )}
+          </div>
 
-) : (
+          <aside className="lg:col-span-4 rounded-2xl bg-white dark:bg-[#191C22] border border-[#DFD9CD] dark:border-[#262C36] p-6 space-y-4">
+            <h3 className="font-display text-xl font-semibold text-[#1A1D21] dark:text-[#F2EFE9]">
+              {p.sm2Title}
+            </h3>
+            <p className="text-xs text-[#4A505A] dark:text-[#B3B8C4] leading-relaxed">
+              {p.sm2Desc}
+            </p>
+            <div className="pt-3 border-t border-[#ECE8DF] dark:border-[#262C36] space-y-2 text-xs text-[#5A606B] dark:text-[#9BA1AE]">
+              <p>
+                {p.totalDeck}{' '}
+                <strong className="font-mono-num text-[#1A1D21] dark:text-[#F2EFE9]">
+                  {srsCards.length}
+                </strong>
+              </p>
+              <p>
+                {p.deckStateLabel}{' '}
+                <strong className="text-[#1A1D21] dark:text-[#F2EFE9]">
+                  {srsGuest ? p.deckGuestState : p.deckSyncedState}
+                </strong>
+              </p>
+            </div>
+            {srsGuest && (
+              <button
+                type="button"
+                onClick={onRequireAuth}
+                className="w-full py-2.5 px-4 rounded-lg text-xs font-medium bg-[#C9372C] text-white cursor-pointer"
+              >
+                {p.signInToSaveDeck}
+              </button>
+            )}
+          </aside>
+        </div>
+      )}
 
-<button
-type="button"
-onClick={() => handleRateCard(1)}
-className="py-2.5 px-3 rounded-lg border border-[#C9372C]/40 text-xs font-medium text-[#C9372C] dark:text-[#F06B60] hover:bg-[#C9372C]/10 cursor-pointer"
->
-{p.rateAgain}
-
-<button
-type="button"
-onClick={() => handleRateCard(3)}
-className="py-2.5 px-3 rounded-lg border border-[#B06D22]/40 text-xs font-medium text-[#8C5416] dark:text-[#E0A765] hover:bg-[#B06D22]/10 cursor-pointer"
->
-{p.rateHard}
-
-<button
-type="button"
-onClick={() => handleRateCard(4)}
-className="py-2.5 px-3 rounded-lg border border-[#1E3A5F]/40 text-xs font-medium text-[#1E3A5F] dark:text-[#7FAEE3] hover:bg-[#1E3A5F]/10 cursor-pointer"
->
-{p.rateGood}
-
-<button
-type="button"
-onClick={() => handleRateCard(5)}
-className="py-2.5 px-3 rounded-lg border border-[#2E6F52]/40 text-xs font-medium text-[#2E6F52] dark:text-[#5DC293] hover:bg-[#2E6F52]/10 cursor-pointer"
->
-{p.rateEasy}
-
-
-)}
-
-
-) : (
-{p.noCards}
-)}
-{srsFeedback && {srsFeedback}}
-{p.sm2Title}
-{p.sm2Desc}
-{p.totalDeck}{' '}
-{p.deckStateLabel}{' '}
-{srsGuest && (
-
-{p.signInToSaveDeck}
-
-)}
-
-
-)}
         {mode === 'escritura' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#191C22] border border-[#DFD9CD] dark:border-[#262C36] p-6 space-y-5">
