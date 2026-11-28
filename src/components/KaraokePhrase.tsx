@@ -93,45 +93,66 @@ function segmentJapaneseWords(ja: string): string[] {
   return [ja];
 }
 
-function buildInitialPairs(ja: string, es: string): WordPair[] {
+function buildInitialPairs(ja: string, es: string, romaji = ''): WordPair[] {
   const jaWords = segmentJapaneseWords(ja);
   const esWords = es.trim().split(/\s+/).filter(Boolean);
+  const romajiWords = romaji.trim().split(/\s+/).filter(Boolean);
 
-  if (esWords.length === 0) {
-    return jaWords.map((w) => ({ ja: w, romaji: quickKanaReading(w), es: '' }));
-  }
+  let prevEsEnd = 0;
+  let prevRomajiEnd = 0;
 
-  let prevEnd = 0;
   return jaWords.map((jaWord, idx) => {
-    const targetEnd =
+    const targetEsEnd =
       idx === jaWords.length - 1
         ? esWords.length
         : Math.round(((idx + 1) * esWords.length) / jaWords.length);
-    const start = prevEnd;
-    const end = Math.max(start, Math.min(esWords.length, targetEnd));
-    prevEnd = end;
+    const esStart = prevEsEnd;
+    const esEnd = Math.max(esStart, Math.min(esWords.length, targetEsEnd));
+    prevEsEnd = esEnd;
+
+    let wordRomaji = quickKanaReading(jaWord);
+    if (romajiWords.length > 0) {
+      const targetRomajiEnd =
+        idx === jaWords.length - 1
+          ? romajiWords.length
+          : Math.round(((idx + 1) * romajiWords.length) / jaWords.length);
+      const rStart = prevRomajiEnd;
+      const rEnd = Math.max(rStart, Math.min(romajiWords.length, targetRomajiEnd));
+      prevRomajiEnd = rEnd;
+      wordRomaji = romajiWords.slice(rStart, rEnd).join(' ');
+    }
+
     return {
       ja: jaWord,
-      romaji: quickKanaReading(jaWord),
-      es: esWords.slice(start, end).join(' '),
+      romaji: wordRomaji,
+      es: esWords.length > 0 ? esWords.slice(esStart, esEnd).join(' ') : '',
     };
   });
 }
+
 interface KaraokePhraseProps {
   ja: string;
   es?: string;
+  romaji?: string;
   isPlaying: boolean;
   progress?: number;
 }
 
-export function KaraokePhrase({ ja, es = '', isPlaying, progress = 0 }: KaraokePhraseProps) {
-  const [pairs, setPairs] = useState<WordPair[]>(() => buildInitialPairs(ja, es));
+export function KaraokePhrase({
+  ja,
+  es = '',
+  romaji = '',
+  isPlaying,
+  progress = 0,
+}: KaraokePhraseProps) {
+  const [pairs, setPairs] = useState<WordPair[]>(() => buildInitialPairs(ja, es, romaji));
   const [activeIndex, setActiveIndex] = useState<number>(-1);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setPairs(buildInitialPairs(ja, es));
+    const initial = buildInitialPairs(ja, es, romaji);
+    setPairs(initial);
 
     if (!ja || !es) return;
 
@@ -142,9 +163,12 @@ export function KaraokePhrase({ ja, es = '', isPlaying, progress = 0 }: KaraokeP
           const joinedEs = aligned.map((p) => p.es || '').join(' ').trim();
           if (joinedEs.length >= es.trim().length * 0.85) {
             setPairs(
-              aligned.map((item) => ({
+              aligned.map((item, i) => ({
                 ...item,
-                romaji: item.romaji || quickKanaReading(item.ja),
+                romaji:
+                  item.romaji ||
+                  (romaji ? initial[i]?.romaji : '') ||
+                  quickKanaReading(item.ja),
               }))
             );
           }
@@ -155,7 +179,7 @@ export function KaraokePhrase({ ja, es = '', isPlaying, progress = 0 }: KaraokeP
     return () => {
       cancelled = true;
     };
-  }, [ja, es]);
+  }, [ja, es, romaji]);
 
   useEffect(() => {
     if (!isPlaying || progress <= 0 || progress >= 1) {
