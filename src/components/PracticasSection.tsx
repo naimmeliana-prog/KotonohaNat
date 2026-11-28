@@ -1,15 +1,33 @@
 import { useState } from 'react';
-import { GraduationCap, MessageSquare, Eye, EyeOff, Info } from 'lucide-react';
+import { GraduationCap, MessageSquare, Eye, EyeOff, Info, Volume2 } from 'lucide-react';
 import { frasesParticulasData, expresionesData } from '../data/practicas';
+import { KaraokePhrase } from './KaraokePhrase';
+import { api, playBase64Audio } from '../lib/api';
 
 export function PracticasSection() {
   const [tab, setTab] = useState<'particulas' | 'expresiones'>('particulas');
   const [modoOculto, setModoOculto] = useState<boolean>(false);
   const [revelados, setRevelados] = useState<Record<string, boolean>>({});
   const [filtroParticula, setFiltroParticula] = useState<string>('todas');
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  const [playProgress, setPlayProgress] = useState<number>(0);
 
   const toggleRevelar = (key: string) => {
     setRevelados((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const handlePlay = async (ja: string, id: string) => {
+    setPlayProgress(0);
+    setPlayingId(id);
+    try {
+      const tts = await api.synthesizeSpeech(ja, 'Puck', 'slow');
+      await playBase64Audio(tts.audioBase64, tts.mimeType, (r) => setPlayProgress(r));
+    } catch {
+      // Silencioso si falla TTS
+    } finally {
+      setPlayingId(null);
+      setPlayProgress(0);
+    }
   };
 
   const particulasUnicas = [
@@ -114,30 +132,40 @@ export function PracticasSection() {
                   className="bg-white dark:bg-[#191C22] border border-[#DFD9CD] dark:border-[#2C323E] rounded-2xl p-5"
                 >
                   <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
-                    <span className="px-3 py-1 bg-[#C9372C]/10 text-[#C9372C] dark:text-[#E04F44] font-bold rounded-lg text-xs">
-                      Partícula: {frase.particula}
-                    </span>
-                    {frase.funcion && (
-                      <span className="text-xs text-[#5A606B] dark:text-[#9BA1AE] font-medium">
-                        {frase.funcion}
+                    <div className="flex items-center gap-2">
+                      <span className="px-3 py-1 bg-[#C9372C]/10 text-[#C9372C] dark:text-[#E04F44] font-bold rounded-lg text-xs">
+                        Partícula: {frase.particula}
                       </span>
-                    )}
+                      {frase.funcion && (
+                        <span className="text-xs text-[#5A606B] dark:text-[#9BA1AE] font-medium">
+                          {frase.funcion}
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handlePlay(frase.japones, cardKey)}
+                      aria-label="Escuchar pronunciación"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DFD9CD] dark:border-[#2C323E] bg-[#F7F5F0] dark:bg-[#111317] text-[#1E3A5F] dark:text-[#7FAEE3] hover:border-[#C9372C] hover:text-[#C9372C] text-xs font-medium cursor-pointer"
+                    >
+                      <Volume2 className="w-3.5 h-3.5" />
+                      Escuchar
+                    </button>
                   </div>
 
-                  <p className="text-2xl font-serif text-[#1A1D21] dark:text-[#F2EFE9] mb-2">
-                    {frase.japones}
-                  </p>
-
                   {mostrarTraduccion ? (
-                    <div className="space-y-2 mt-3 pt-3 border-t border-[#DFD9CD] dark:border-[#252A34]">
+                    <div className="space-y-3">
+                      <KaraokePhrase
+                        ja={frase.japones}
+                        es={frase.espanol}
+                        isPlaying={playingId === cardKey}
+                        progress={playingId === cardKey ? playProgress : 0}
+                      />
                       {textoLectura && (
-                        <p className="text-sm text-[#C9372C] dark:text-[#E04F44] font-medium">
+                        <p className="text-xs text-[#5A606B] dark:text-[#9BA1AE] font-medium">
                           {textoLectura}
                         </p>
                       )}
-                      <p className="text-base font-semibold text-[#1A1D21] dark:text-[#F2EFE9]">
-                        {frase.espanol}
-                      </p>
                       {textoExplicacion && (
                         <div className="bg-[#F7F5F0] dark:bg-[#111317] text-[#4A505A] dark:text-[#B3B8C4] text-xs p-3 rounded-xl flex gap-2 items-start mt-2">
                           <Info className="w-4 h-4 text-[#C9372C] dark:text-[#E04F44] shrink-0 mt-0.5" />
@@ -146,13 +174,18 @@ export function PracticasSection() {
                       )}
                     </div>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => toggleRevelar(cardKey)}
-                      className="mt-2 text-xs font-semibold text-[#C9372C] dark:text-[#E04F44] bg-[#C9372C]/10 px-3 py-1.5 rounded-lg cursor-pointer"
-                    >
-                      Mostrar lectura y traducción
-                    </button>
+                    <div className="space-y-2">
+                      <p className="text-2xl font-serif text-[#1A1D21] dark:text-[#F2EFE9]">
+                        {frase.japones}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => toggleRevelar(cardKey)}
+                        className="mt-1 text-xs font-semibold text-[#C9372C] dark:text-[#E04F44] bg-[#C9372C]/10 px-3 py-1.5 rounded-lg cursor-pointer"
+                      >
+                        Mostrar lectura y traducción
+                      </button>
+                    </div>
                   )}
                 </div>
               );
@@ -178,27 +211,35 @@ export function PracticasSection() {
                 key={cardKey}
                 className="bg-white dark:bg-[#191C22] border border-[#DFD9CD] dark:border-[#2C323E] rounded-2xl p-5"
               >
-                <div className="flex justify-between items-center mb-2">
+                <div className="flex justify-between items-center mb-3">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                     <MessageSquare className="w-3.5 h-3.5" />
                     {etiquetaSituacion}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => handlePlay(exp.japones, cardKey)}
+                    aria-label="Escuchar pronunciación"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DFD9CD] dark:border-[#2C323E] bg-[#F7F5F0] dark:bg-[#111317] text-[#1E3A5F] dark:text-[#7FAEE3] hover:border-[#C9372C] hover:text-[#C9372C] text-xs font-medium cursor-pointer"
+                  >
+                    <Volume2 className="w-3.5 h-3.5" />
+                    Escuchar
+                  </button>
                 </div>
 
-                <p className="text-2xl font-serif text-[#1A1D21] dark:text-[#F2EFE9] mb-2">
-                  {exp.japones}
-                </p>
-
                 {mostrar ? (
-                  <div className="space-y-2 mt-3 pt-3 border-t border-[#DFD9CD] dark:border-[#252A34]">
+                  <div className="space-y-3">
+                    <KaraokePhrase
+                      ja={exp.japones}
+                      es={significado}
+                      isPlaying={playingId === cardKey}
+                      progress={playingId === cardKey ? playProgress : 0}
+                    />
                     {textoLectura && (
-                      <p className="text-sm text-[#C9372C] dark:text-[#E04F44] font-medium">
+                      <p className="text-xs text-[#5A606B] dark:text-[#9BA1AE] font-medium">
                         {textoLectura}
                       </p>
                     )}
-                    <p className="text-base font-bold text-[#1A1D21] dark:text-[#F2EFE9]">
-                      {significado}
-                    </p>
                     {exp.traduccionLiteral && (
                       <p className="text-xs text-[#5A606B] dark:text-[#9BA1AE] italic">
                         Literal: "{exp.traduccionLiteral}"
@@ -211,13 +252,18 @@ export function PracticasSection() {
                     )}
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => toggleRevelar(cardKey)}
-                    className="mt-2 text-xs font-semibold text-[#C9372C] dark:text-[#E04F44] bg-[#C9372C]/10 px-3 py-1.5 rounded-lg cursor-pointer"
-                  >
-                    Revelar significado y uso
-                  </button>
+                  <div className="space-y-2">
+                    <p className="text-2xl font-serif text-[#1A1D21] dark:text-[#F2EFE9]">
+                      {exp.japones}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => toggleRevelar(cardKey)}
+                      className="mt-1 text-xs font-semibold text-[#C9372C] dark:text-[#E04F44] bg-[#C9372C]/10 px-3 py-1.5 rounded-lg cursor-pointer"
+                    >
+                      Revelar significado y uso
+                    </button>
+                  </div>
                 )}
               </div>
             );
