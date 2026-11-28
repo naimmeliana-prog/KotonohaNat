@@ -15,6 +15,22 @@ interface DictionaryViewProps {
 
 const LEVELS: ('ALL' | JlptLevel)[] = ['ALL', 'N5', 'N4', 'N3', 'N2', 'N1'];
 const PAGE_SIZE = 60;
+const BASE_DICTIONARY_SOURCES = ['Español-Japonés', 'Japonés-Español'];
+
+const NORMALIZED_LIBROS: DictionaryEntry[] = (DICCIONARIOS_LIBROS as any[]).map((item, idx) => ({
+  id: item.id || `libro-${idx}`,
+  word: item.word || item.japones || '',
+  reading: item.reading || item.lectura || '',
+  romaji: item.romaji || '',
+  meaningEs: item.meaningEs || item.espanol || '',
+  jlptLevel: (item.jlptLevel as JlptLevel) || 'N5',
+  partOfSpeech: item.partOfSpeech || item.tipoGramatical || 'Vocabulario',
+  dictionarySource: item.dictionarySource || item.fuente || 'Diccionario RUI',
+  tags: Array.isArray(item.tags) ? item.tags : item.categoria ? [item.categoria] : [],
+  exampleJa: item.exampleJa || '',
+  exampleReading: item.exampleReading || '',
+  exampleEs: item.exampleEs || '',
+}));
 
 export function DictionaryView({ user, onRefreshDashboard, onRequireAuth }: DictionaryViewProps) {
   const { t } = useLanguage();
@@ -25,7 +41,7 @@ export function DictionaryView({ user, onRefreshDashboard, onRequireAuth }: Dict
   const [source, setSource] = useState('');
   const [tag, setTag] = useState('');
   const [entries, setEntries] = useState<DictionaryEntry[]>([]);
-  const [sources, setSources] = useState<string[]>([]);
+  const [sources, setSources] = useState<string[]>(BASE_DICTIONARY_SOURCES);
   const [tags, setTags] = useState<string[]>([]);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(true);
@@ -44,11 +60,11 @@ export function DictionaryView({ user, onRefreshDashboard, onRequireAuth }: Dict
         source: source || undefined,
         tag: tag || undefined,
       })
-          .then((res) => {
+        .then((res) => {
           if (!active) return;
 
           const q = queryText.trim().toLowerCase();
-          const localesFiltrados = DICCIONARIOS_LIBROS.filter((item) => {
+          const localesFiltrados = NORMALIZED_LIBROS.filter((item) => {
             const matchLevel = level === 'ALL' || item.jlptLevel === level;
             const matchSource = !source || item.dictionarySource === source;
             const matchTag = !tag || item.tags.includes(tag);
@@ -63,10 +79,14 @@ export function DictionaryView({ user, onRefreshDashboard, onRequireAuth }: Dict
 
           const combinados = [...res.entries, ...localesFiltrados];
           const fuentesCombinadas = Array.from(
-            new Set([...res.sources, ...DICCIONARIOS_LIBROS.map((i) => i.dictionarySource)])
+            new Set([
+              ...BASE_DICTIONARY_SOURCES,
+              ...res.sources,
+              ...NORMALIZED_LIBROS.map((i) => i.dictionarySource),
+            ])
           );
           const tagsCombinados = Array.from(
-            new Set([...res.tags, ...DICCIONARIOS_LIBROS.flatMap((i) => i.tags)])
+            new Set([...res.tags, ...NORMALIZED_LIBROS.flatMap((i) => i.tags)])
           );
 
           setEntries(combinados);
@@ -74,7 +94,6 @@ export function DictionaryView({ user, onRefreshDashboard, onRequireAuth }: Dict
           setTags(tagsCombinados);
           setVisibleCount(PAGE_SIZE);
         })
-
         .catch((err) => {
           if (!active) return;
           setError(err instanceof Error ? err.message : d.loadError);
