@@ -155,17 +155,19 @@ export function PracticasSection() {
 
                   {mostrarTraduccion ? (
                     <div className="space-y-3">
-                      <KaraokePhrase
+                        <KaraokePhrase
                         ja={frase.japones}
                         es={frase.espanol}
+                        romaji={frase.romaji}
                         isPlaying={playingId === cardKey}
                         progress={playingId === cardKey ? playProgress : 0}
                       />
-                      {textoLectura && (
+                      {frase.lectura && (
                         <p className="text-xs text-[#5A606B] dark:text-[#9BA1AE] font-medium">
-                          {textoLectura}
+                          {frase.lectura}
                         </p>
                       )}
+
                       {textoExplicacion && (
                         <div className="bg-[#F7F5F0] dark:bg-[#111317] text-[#4A505A] dark:text-[#B3B8C4] text-xs p-3 rounded-xl flex gap-2 items-start mt-2">
                           <Info className="w-4 h-4 text-[#C9372C] dark:text-[#E04F44] shrink-0 mt-0.5" />
@@ -229,17 +231,19 @@ export function PracticasSection() {
 
                 {mostrar ? (
                   <div className="space-y-3">
-                    <KaraokePhrase
+                      <KaraokePhrase
                       ja={exp.japones}
                       es={significado}
+                      romaji={exp.romaji}
                       isPlaying={playingId === cardKey}
                       progress={playingId === cardKey ? playProgress : 0}
                     />
-                    {textoLectura && (
+                    {exp.lectura && (
                       <p className="text-xs text-[#5A606B] dark:text-[#9BA1AE] font-medium">
-                        {textoLectura}
+                        {exp.lectura}
                       </p>
                     )}
+
                     {exp.traduccionLiteral && (
                       <p className="text-xs text-[#5A606B] dark:text-[#9BA1AE] italic">
                         Literal: "{exp.traduccionLiteral}"
